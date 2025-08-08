@@ -1,0 +1,240 @@
+Step 2: Understanding Problem Statement & Building Solution
+1
+Navigate to Problem Statement
+Access the complete problem statement and technical documentation
+
+How to access:
+Sidebar → Competition → Problem Statement
+URL: /problem-statement
+Go to Problem Statement
+Important
+The problem statement page contains all the technical details, API documentation, and requirements needed to build your solution. Study this thoroughly before coding.
+
+2
+Problem Statement Sections Overview
+Understanding all components of the comprehensive problem statement
+
+Problem Statement Sections:
+1
+Instructions Section
+General contest instructions and guidelines
+
+2
+Problem Statement
+Core challenge description and objectives
+
+3
+System Architecture
+Technical system design and data flow
+
+4
+Evaluation Criteria
+How your solution will be judged
+
+5
+API Documentation
+Complete API specifications and endpoints
+
+6
+Submission Instructions
+How to deploy and submit your solution
+
+3
+Building Your API Application
+Guidelines for creating your solution and API structure
+
+Application Development Guidelines:
+Required API Structure:
+POST Endpoint Required:
+
+/hackrx/run
+Authentication:
+
+Authorization: Bearer <api_key>
+Request Format:
+
+POST /hackrx/run
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer <api_key>
+
+{
+    "documents": "https://hackrx.blob.core.windows.net/assets/policy.pdf?sv=2023-01-03&st=2025-07-04T09%3A11%3A24Z&se=2027-07-05T09%3A11%3A00Z&sr=b&sp=r&sig=N4a9OU0w0QXO6AOIBiu4bpl7AXvEZogeT%2FjUHNO7HzQ%3D",
+    "questions": [
+        "What is the grace period for premium payment under the National Parivar Mediclaim Plus Policy?",
+        "What is the waiting period for pre-existing diseases (PED) to be covered?",
+        "Does this policy cover maternity expenses, and what are the conditions?",
+        "What is the waiting period for cataract surgery?",
+        "Are the medical expenses for an organ donor covered under this policy?",
+        "What is the No Claim Discount (NCD) offered in this policy?",
+        "Is there a benefit for preventive health check-ups?",
+        "How does the policy define a 'Hospital'?",
+        "What is the extent of coverage for AYUSH treatments?",
+        "Are there any sub-limits on room rent and ICU charges for Plan A?"
+    ]
+}
+Response Format:
+
+{
+"answers": [
+        "A grace period of thirty days is provided for premium payment after the due date to renew or continue the policy without losing continuity benefits.",
+        "There is a waiting period of thirty-six (36) months of continuous coverage from the first policy inception for pre-existing diseases and their direct complications to be covered.",
+        "Yes, the policy covers maternity expenses, including childbirth and lawful medical termination of pregnancy. To be eligible, the female insured person must have been continuously covered for at least 24 months. The benefit is limited to two deliveries or terminations during the policy period.",
+        "The policy has a specific waiting period of two (2) years for cataract surgery.",
+        "Yes, the policy indemnifies the medical expenses for the organ donor's hospitalization for the purpose of harvesting the organ, provided the organ is for an insured person and the donation complies with the Transplantation of Human Organs Act, 1994.",
+        "A No Claim Discount of 5% on the base premium is offered on renewal for a one-year policy term if no claims were made in the preceding year. The maximum aggregate NCD is capped at 5% of the total base premium.",
+        "Yes, the policy reimburses expenses for health check-ups at the end of every block of two continuous policy years, provided the policy has been renewed without a break. The amount is subject to the limits specified in the Table of Benefits.",
+        "A hospital is defined as an institution with at least 10 inpatient beds (in towns with a population below ten lakhs) or 15 beds (in all other places), with qualified nursing staff and medical practitioners available 24/7, a fully equipped operation theatre, and which maintains daily records of patients.",
+        "The policy covers medical expenses for inpatient treatment under Ayurveda, Yoga, Naturopathy, Unani, Siddha, and Homeopathy systems up to the Sum Insured limit, provided the treatment is taken in an AYUSH Hospital.",
+        "Yes, for Plan A, the daily room rent is capped at 1% of the Sum Insured, and ICU charges are capped at 2% of the Sum Insured. These limits do not apply if the treatment is for a listed procedure in a Preferred Provider Network (PPN)."
+    ]
+}
+Hosting Requirements:
+Public URL
+Your API must be publicly accessible
+
+Example: https://your-domain.com/api/v1/hackrx/run
+
+HTTPS Required
+Secure connection mandatory for submission
+
+Example: SSL certificate required
+
+Response Time
+API should respond within reasonable time
+
+Example: < 30 seconds timeout
+
+Recommended Tech Stack:
+FastAPI (Backend)
+Pinecone (Vector DB)
+GPT-4 (LLM)
+PostgreSQL (Database)
+Deployment Platforms:
+• Heroku
+• Vercel
+• Railway
+• AWS/GCP/Azure
+• Render
+• DigitalOcean
+• Netlify Functions
+• Your own server
+4
+What to Submit in Submissions
+Understanding what you need to provide when making a submission
+
+Required Fields:
+Webhook URL
+Your deployed /hackrx/run endpoint
+
+Example: https://myapp.herokuapp.com/api/v1/hackrx/run
+
+Description (Optional)
+Brief tech stack description
+
+Example: FastAPI + GPT-4 + Pinecone
+
+Evaluation Flow:
+Platform sends test request
+Your API processes & responds
+Platform evaluates answers
+Results displayed instantly
+Request Format:
+POST /hackrx/run
+Authorization: Bearer <api_key>
+{ "documents": "https://example.com/policy.pdf", "questions": ["Question 1", "Question 2", "..."] }
+Expected Response:
+{ "answers": [ "Answer to question 1", "Answer to question 2", "..." ] }
+Pre-Submission Checklist
+✓ API is live & accessible
+✓ HTTPS enabled
+✓ Handles POST requests
+✓ Returns JSON response
+✓ Response time < 30s
+✓ Tested with sample data
+Step 3: Making Submissions & Understanding Documents
+1
+Navigate to Submissions Page
+Access the submissions section to submit your webhook and explore documents
+
+How to get there:
+Click "Submit" button from dashboard, OR
+Sidebar → Competition → Submissions
+URL: /submissions
+Go to Submissions
+Submissions Page Access
+Submissions Page Access
+Navigation paths to reach submissions page
+
+Click to zoom
+
+2
+Webhook Submission Process
+Submit your AI model's webhook URL for evaluation
+
+Webhook Submission Form:
+Webhook URL (Required)
+Your deployed /hackrx/run endpoint that will receive test requests
+
+Example: https://your-api.com/api/v1/hackrx/run
+
+Submission Notes (Optional)
+Brief explanation of your tech stack and approach
+
+Example: FastAPI + GPT-4 + Pinecone vector search with RAG
+
+Submission Process:
+Enter your /hackrx/run webhook URL
+Add optional tech stack notes (500 char limit)
+Review submission preview
+Click "Run" to submit and start evaluation
+Webhook Submission Form
+Webhook Submission Form
+Screenshot of the webhook URL input and notes section
+
+Click to zoom
+
+What Happens During Evaluation:
+Platform sends POST requests to your /hackrx/run endpoint
+Each request includes documents and questions array
+Your API should return success status and processing details
+Platform evaluates responses and generates scores
+Pre-Submission Checklist:
+API Requirements:
+• /hackrx/run endpoint is live
+• HTTPS enabled and accessible
+• Bearer token authentication ready
+• Handles POST requests correctly
+Response Format:
+• Returns valid JSON response
+• Includes success status field
+• Contains processing information
+• Response time under 30 seconds
+3
+Documents Section Deep Dive
+Understand available and locked documents, and how they unlock
+
+Available Documents
+• Document name and size
+• Last modified date
+• "View Document" button
+• Direct PDF access
+Locked Documents
+• Hidden document names
+• "??? KB" file size
+• "Requires Webhook" status
+• Unlock after successful submission
+Documents Grid
+Documents Grid
+Available vs locked documents display
+
+Click to zoom
+
+Document Stats at Bottom
+1
+Available
+2
+Locked
+3
+Total
+Step 4: Understanding My Submissions & A
