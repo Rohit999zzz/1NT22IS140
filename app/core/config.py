@@ -17,7 +17,7 @@ class Settings:
     BEARER_TOKEN: str = os.getenv("BEARER_TOKEN", "65f486cdf26261cd0f81a72ef46050c0c6c1f5d1beb9bd68a32cb1cb1625ff1c")
     
     # LLM Configuration
-    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "AIzaSyAoDqgYc6XDHPp9enUtCGYsCGxjOABGZ9k")
     
     # Processing Configuration
     MAX_DOCUMENT_SIZE: int = int(os.getenv("MAX_DOCUMENT_SIZE", "50000000"))  # 50MB

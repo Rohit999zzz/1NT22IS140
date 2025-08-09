@@ -19,84 +19,125 @@ class QueryService:
         self.embedding_service = EmbeddingService()
         self.llm_service = LLMService()
     
-    async def process_query(self, document_url: str, questions: List[str]) -> List[str]:
-        """Process a complete query: download, embed, search, and answer."""
-        try:
-            logger.info(f"Processing query with {len(questions)} questions for document: {document_url}")
-            
-            # Step 1: Process document
-            logger.info("Step 1: Processing document...")
-            document_sections = await self.document_processor.process_document(document_url)
-            logger.info(f"Extracted {len(document_sections)} sections from document")
-            
-            # Step 2: Build embedding index
-            logger.info("Step 2: Building embedding index...")
-            self.embedding_service.build_index(document_sections)
-            
-            # Step 3: Answer questions
-            logger.info("Step 3: Answering questions...")
-            answers = []
-            
-            for i, question in enumerate(questions, 1):
-                try:
-                    logger.info(f"Processing question {i}/{len(questions)}: {question[:100]}...")
-                    
-                    # Get relevant context for this question
-                    context = self.embedding_service.get_relevant_context(question, max_context_length=4000)
-                    
-                    # Generate answer using LLM
-                    answer = await self.llm_service.answer_question(question, context)
-                    answers.append(answer)
-                    
-                    logger.info(f"Generated answer for question {i}")
-                    
-                except Exception as e:
-                    logger.error(f"Failed to process question {i}: {e}")
-                    answers.append("Unable to process this question due to technical issues.")
-            
-            logger.info(f"Successfully processed {len(answers)} questions")
-            return answers
-            
-        except Exception as e:
-            logger.error(f"Query processing failed: {e}")
-            raise Exception(f"Failed to process query: {e}")
-    
     async def process_query_optimized(self, document_url: str, questions: List[str]) -> List[str]:
-        """Optimized version with batch processing and shared context."""
+        """Optimized version with improved context handling and answer generation."""
         try:
             logger.info(f"Processing optimized query with {len(questions)} questions")
             
-            # Step 1: Process document
+            # Step 1: Process document with enhanced granularity
             document_sections = await self.document_processor.process_document(document_url)
             logger.info(f"Extracted {len(document_sections)} sections")
             
-            # Step 2: Build embedding index
+            # Step 2: Build embedding index with metadata
             self.embedding_service.build_index(document_sections)
             
-            # Step 3: Get comprehensive context by combining all questions
-            combined_query = " ".join(questions[:3])  # Use first 3 questions for context
-            main_context = self.embedding_service.get_relevant_context(combined_query, max_context_length=5000)
-            
-            # Step 4: Process questions with individual context enhancement
+            # Step 3: Process each question with enhanced context
             answers = []
             for question in questions:
                 try:
-                    # Get question-specific context
-                    specific_context = self.embedding_service.get_relevant_context(question, max_context_length=3000)
+                    # Get primary context focused on the exact question
+                    primary_context = self.embedding_service.get_relevant_context(
+                        question,
+                        max_context_length=3000,
+                        top_k=5  # Get top 5 most relevant sections
+                    )
                     
-                    # Use the more relevant context (specific vs main)
-                    context = specific_context if len(specific_context) > len(main_context) * 0.7 else main_context
+                    # Get secondary context for related information
+                    broader_query = self._expand_question(question)
+                    secondary_context = self.embedding_service.get_relevant_context(
+                        broader_query,
+                        max_context_length=2000,
+                        top_k=3  # Get top 3 related sections
+                    )
                     
-                    # Generate answer
-                    answer = await self.llm_service.answer_question(question, context)
-                    answers.append(answer)
+                    # Combine contexts with clear separation
+                    combined_context = self._format_context(primary_context, secondary_context)
+                    
+                    # Generate answer with structured output
+                    answer = await self.llm_service.answer_question(
+                        question=question,
+                        context=combined_context,
+                        policy_type=self._detect_policy_type(document_url)
+                    )
+                    
+                    # Post-process answer for accuracy and formatting
+                    processed_answer = self._post_process_answer(answer)
+                    answers.append(processed_answer)
                     
                 except Exception as e:
                     logger.error(f"Failed to process question: {e}")
-                    answers.append("Unable to process this question.")
+                    answers.append("Unable to process this question. Please ensure the question is related to the provided policy document.")
             
             return answers
             
         except Exception as e:
             logger.error(f"Optimized query processing failed: {e}")
             raise Exception(f"Failed to process query: {e}")
+    
+    def _expand_question(self, question: str) -> str:
+        """Expand question to capture related context."""
+        # Add related terms and broader context
+        keywords = {
+            "premium": "premium payment grace period duration",
+            "waiting period": "waiting period duration conditions exclusions",
+            "claim": "claim process documentation settlement",
+            "cover": "coverage inclusions exclusions conditions",
+            "limit": "limits sub-limits conditions",
+            "hospital": "hospital definition nursing staff facilities",
+            "treatment": "treatment procedures coverage exclusions",
+            "policy": "policy terms conditions coverage",
+            "pre-existing": "pre-existing diseases conditions waiting period",
+            "maternity": "maternity coverage conditions waiting period"
+        }
+        
+        expanded = question
+        for key, expansion in keywords.items():
+            if key.lower() in question.lower():
+                expanded += f" {expansion}"
+        return expanded
+    
+    def _format_context(self, primary_context: str, secondary_context: str) -> str:
+        """Format context for optimal LLM processing."""
+        return f"""Primary Relevant Information:
+{primary_context}
+
+Additional Related Information:
+{secondary_context}"""
+    
+    def _detect_policy_type(self, document_url: str) -> str:
+        """Detect type of policy from document URL or content."""
+        url_lower = document_url.lower()
+        if "arogya" in url_lower:
+            return "health"
+        elif "motor" in url_lower or "vehicle" in url_lower:
+            return "motor"
+        return "general"
+    
+    def _post_process_answer(self, answer: str) -> str:
+        """Post-process answer for accuracy and formatting."""
+        # Remove any uncertainty phrases if answer is definitive
+        uncertainty_phrases = [
+            "I think", "probably", "might be", "could be",
+            "I believe", "possibly", "maybe", "perhaps"
+        ]
+        
+        processed = answer
+        if any(phrase in processed.lower() for phrase in [
+            "according to the policy",
+            "as per the document",
+            "the policy states",
+            "as mentioned in"
+        ]):
+            for phrase in uncertainty_phrases:
+                processed = processed.replace(phrase, "")
+        
+        # Ensure answer starts with a clear statement
+        if processed.startswith("Based on") or processed.startswith("According to"):
+            try:
+                # Try to extract the main answer after the prefix
+                main_answer = processed.split(":", 1)[1].strip()
+                processed = main_answer
+            except:
+                pass
+        
+        return processed.strip()
